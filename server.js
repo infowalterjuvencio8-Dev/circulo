@@ -99,7 +99,7 @@ const TRIP_POINT_MAX_MS = 20_000;
 const TRIP_MAX_REASONABLE_SPEED_KMH = 260;
 const ROUTING_BASE_URL = String(process.env.ROUTING_BASE_URL || 'https://router.project-osrm.org').replace(/\/$/, '');
 const GEOCODING_BASE_URL = String(process.env.GEOCODING_BASE_URL || 'https://nominatim.openstreetmap.org').replace(/\/$/, '');
-const GEOCODING_USER_AGENT = cleanText(process.env.GEOCODING_USER_AGENT || 'Circulo360/5.1 (render-apk)', 180);
+const GEOCODING_USER_AGENT = cleanText(process.env.GEOCODING_USER_AGENT || 'Circulo360/5.4 (render-apk)', 180);
 
 const initialData = {
   meta: { version: 5, createdAt: null, updatedAt: null },
@@ -153,8 +153,8 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'", 'https://unpkg.com', 'https://cdnjs.cloudflare.com', 'https://cdn.socket.io'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com', 'https://cdnjs.cloudflare.com'],
       imgSrc: ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org'],
       connectSrc: ["'self'", 'ws:', 'wss:', 'https://*.tile.openstreetmap.org'],
       fontSrc: ["'self'", 'data:'],
@@ -183,6 +183,7 @@ if (USE_HTTPS) {
 }
 
 const io = new Server(server, {
+  serveClient: true,
   cors: {
     origin(origin, callback) {
       if (isAllowedOrigin(origin)) return callback(null, true);
@@ -619,7 +620,7 @@ function localIps() {
   return [...new Set(result)];
 }
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, version: '5.3.0', serverTime: now(), https: USE_HTTPS || IS_PRODUCTION, publicOrigin: OFFICIAL_PUBLIC_ORIGIN, storage: DB_PATH, environment: NODE_ENV }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, version: '5.4.0', serverTime: now(), https: USE_HTTPS || IS_PRODUCTION, publicOrigin: OFFICIAL_PUBLIC_ORIGIN, storage: DB_PATH, environment: NODE_ENV, map: 'Leaflet + OpenStreetMap', assetLoader: 'local-cdn-fallback' }));
 
 
 app.get('/api/geocoding/search', auth, geocodingLimiter, async (req, res) => {
@@ -1306,10 +1307,11 @@ const staticOptions = {
 app.use('/css', express.static(path.join(PUBLIC_DIR, 'css'), staticOptions));
 app.use('/js', express.static(path.join(PUBLIC_DIR, 'js'), staticOptions));
 app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), staticOptions));
-function sendFirstExistingFile(res, candidates, contentType) {
+function sendFirstExistingFile(res, candidates, contentType, fallbackUrl = '') {
   const filePath = candidates.find(candidate => fs.existsSync(candidate));
   if (!filePath) {
-    return res.status(503).type('text/plain').send('Asset da aplicação indisponível. Execute npm install e faça novo deploy.');
+    if (fallbackUrl) return res.redirect(302, fallbackUrl);
+    return res.status(503).type('text/plain').send('Asset da aplicação indisponível.');
   }
   setStaticHeaders(res, filePath);
   if (contentType) res.type(contentType);
@@ -1319,12 +1321,12 @@ function sendFirstExistingFile(res, candidates, contentType) {
 app.get('/vendor/leaflet/leaflet.css', (_req, res) => sendFirstExistingFile(res, [
   path.join(PUBLIC_DIR, 'vendor', 'leaflet', 'leaflet.css'),
   path.join(LEAFLET_DIST_DIR, 'leaflet.css')
-], 'text/css'));
+], 'text/css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'));
 
 app.get('/vendor/leaflet/leaflet.js', (_req, res) => sendFirstExistingFile(res, [
   path.join(PUBLIC_DIR, 'vendor', 'leaflet', 'leaflet.js'),
   path.join(LEAFLET_DIST_DIR, 'leaflet.js')
-], 'application/javascript'));
+], 'application/javascript', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'));
 
 const LEAFLET_IMAGE_FILES = new Set(['marker-icon.png', 'marker-icon-2x.png', 'marker-shadow.png']);
 app.get('/vendor/leaflet/images/:file', (req, res) => {
@@ -1333,14 +1335,14 @@ app.get('/vendor/leaflet/images/:file', (req, res) => {
   return sendFirstExistingFile(res, [
     path.join(PUBLIC_DIR, 'vendor', 'leaflet', 'images', file),
     path.join(LEAFLET_DIST_DIR, 'images', file)
-  ], 'image/png');
+  ], 'image/png', `https://unpkg.com/leaflet@1.9.4/dist/images/${encodeURIComponent(file)}`);
 });
 
 app.get('/vendor/socket.io/socket.io.min.js', (_req, res) => sendFirstExistingFile(res, [
   path.join(PUBLIC_DIR, 'vendor', 'socket.io', 'socket.io.min.js'),
   path.join(SOCKET_IO_CLIENT_DIST_DIR, 'socket.io.min.js'),
   path.join(SOCKET_IO_CLIENT_DIST_DIR, 'socket.io.js')
-], 'application/javascript'));
+], 'application/javascript', '/socket.io/socket.io.js'));
 
 app.get('/manifest.json', (_req, res) => {
   setStaticHeaders(res, path.join(PUBLIC_DIR, 'manifest.json'));

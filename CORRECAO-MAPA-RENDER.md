@@ -1,4 +1,4 @@
-# Correcção do mapa no Render — versão 5.3
+# Correcção do mapa no Render — versão 5.4
 
 O erro ocorria porque o servidor procurava estes ficheiros dentro de `public/vendor`, mas o comando de build configurado no painel do Render era apenas `npm install`:
 
@@ -6,7 +6,7 @@ O erro ocorria porque o servidor procurava estes ficheiros dentro de `public/ven
 - `public/vendor/leaflet/leaflet.js`
 - `public/vendor/socket.io/socket.io.min.js`
 
-A versão 5.3 possui três níveis de protecção:
+A versão 5.4 possui três níveis de protecção:
 
 1. `postinstall` copia automaticamente os assets depois de qualquer `npm install`.
 2. O servidor tenta preparar os assets novamente quando inicia, mesmo com `node server.js`.
@@ -45,7 +45,7 @@ Esses comandos agora funcionam. Também pode usar:
 Build Command:
 
 ```text
-npm install && npm run vendor
+npm install && npm run render-build
 ```
 
 Start Command:
@@ -62,7 +62,7 @@ Depois do deploy, abra:
 https://circulo-c906.onrender.com/api/health
 ```
 
-A versão deve ser `5.3.0`.
+A versão deve ser `5.4.0`.
 
 Depois confirme estes endereços no navegador:
 

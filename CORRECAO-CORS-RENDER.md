@@ -4,7 +4,7 @@
 2. Faça commit e push.
 3. No Render, abra o serviço e escolha **Manual Deploy → Deploy latest commit**.
 4. Aguarde o estado **Live**.
-5. Abra `https://circulo-c906.onrender.com/api/health`; deve mostrar a versão `5.3.0`.
+5. Abra `https://circulo-c906.onrender.com/api/health`; deve mostrar a versão `5.4.0`.
 6. Recarregue a aplicação e tente criar a conta novamente.
 
 O backend agora adiciona automaticamente `RENDER_EXTERNAL_URL` à lista CORS e reconhece pedidos feitos pelo próprio domínio do serviço.

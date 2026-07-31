@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: starter
     region: frankfurt
-    buildCommand: npm install && npm run vendor
+    buildCommand: npm install && npm run render-build
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
@@ -30,7 +30,7 @@ services:
       - key: GEOCODING_BASE_URL
         value: https://nominatim.openstreetmap.org
       - key: GEOCODING_USER_AGENT
-        value: Circulo360/5.2 (Render)
+        value: Circulo360/5.4 (Render)
     disk:
       name: circulo360-data
       mountPath: /var/data

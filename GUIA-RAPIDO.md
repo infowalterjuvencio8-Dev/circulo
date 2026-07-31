@@ -51,7 +51,7 @@ O ficheiro `.github/workflows/android-debug.yml` permite gerar o APK no GitHub A
 
 ## Se o mapa mostrar “Mapa indisponível offline”
 
-Publique a versão 5.3, faça `Clear build cache & deploy` e depois abra:
+Publique a versão 5.4, faça `Clear build cache & deploy` e depois abra:
 
 ```text
 https://circulo-c906.onrender.com/reset-cache.html

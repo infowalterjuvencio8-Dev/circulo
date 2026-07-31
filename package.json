@@ -1,6 +1,6 @@
 {
   "name": "circulo360-render-apk",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "private": true,
   "description": "Círculo360 multi-dispositivo: backend Node.js/JSON para Render e aplicação Android Capacitor.",
   "main": "server.js",
@@ -17,11 +17,7 @@
     "android:debug": "node scripts/build-android.js debug",
     "android:release": "node scripts/build-android.js release",
     "vendor": "node scripts/vendor-assets.js",
-    "prestart": "node scripts/vendor-assets.js",
-    "predev": "node scripts/vendor-assets.js",
-    "prehttps": "node scripts/vendor-assets.js",
-    "render-build": "npm run vendor",
-    "postinstall": "node scripts/vendor-assets.js"
+    "render-build": "node --check server.js && node --check public/js/bootstrap.js && node --check public/js/app.js"
   },
   "engines": {
     "node": "22.x"

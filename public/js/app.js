@@ -9,7 +9,7 @@
   const NATIVE_TRACKING_URL_KEY = 'circulo360_native_tracking_url_v1';
   const CONFIG = window.CIRCULO360_CONFIG || {};
   const IS_NATIVE_APP = Boolean(window.Capacitor?.isNativePlatform?.() || location.protocol === 'capacitor:');
-  const ASSET_FIX_KEY = 'circulo360_asset_fix_v11_circulo_c906';
+  const ASSET_FIX_KEY = 'circulo360_asset_fix_v14_map_loader';
   const FALLBACK_CENTER = [-25.9692, 32.5732];
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];

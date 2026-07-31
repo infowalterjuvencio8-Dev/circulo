@@ -1,4 +1,4 @@
-# Círculo360 5.3 — Render + APK
+# Círculo360 5.4 — Render + APK
 
 > **Correcção do mapa no Render:** esta versão prepara automaticamente Leaflet e Socket.IO após `npm install`, no arranque do servidor e por rotas directas de fallback. Consulte `CORRECAO-MAPA-RENDER.md`.
 
@@ -97,7 +97,7 @@ Use estes valores:
 
 ```text
 Runtime: Node
-Build Command: npm install && npm run vendor
+Build Command: npm install && npm run render-build
 Start Command: npm start
 Health Check Path: /api/health
 ```
