@@ -31,7 +31,18 @@ const NODE_ENV = String(process.env.NODE_ENV || 'development').toLowerCase();
 const IS_PRODUCTION = NODE_ENV === 'production';
 const JWT_SECRET = resolveJwtSecret(process.env.JWT_SECRET);
 const TOKEN_DAYS = Math.max(1, Number(process.env.TOKEN_DAYS || 30));
-const CORS_ORIGINS = new Set(String(process.env.CORS_ORIGINS || 'capacitor://localhost,http://localhost,https://localhost').split(',').map(value => value.trim().replace(/\/$/, '')).filter(Boolean));
+const OFFICIAL_PUBLIC_ORIGIN = 'https://circulo-c906.onrender.com';
+const CORS_ORIGINS = new Set(String(process.env.CORS_ORIGINS || 'capacitor://localhost,http://localhost,https://localhost,ionic://localhost').split(',').map(value => value.trim().replace(/\/$/, '')).filter(Boolean));
+CORS_ORIGINS.add(OFFICIAL_PUBLIC_ORIGIN);
+for (const platformOrigin of [
+  OFFICIAL_PUBLIC_ORIGIN,
+  process.env.PUBLIC_APP_URL,
+  process.env.RENDER_EXTERNAL_URL,
+  process.env.RENDER_EXTERNAL_HOSTNAME ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}` : ''
+]) {
+  const normalized = String(platformOrigin || '').trim().replace(/\/$/, '');
+  if (normalized) CORS_ORIGINS.add(normalized);
+}
 
 function seedDatabaseIfNeeded() {
   try {
@@ -73,7 +84,7 @@ const TRIP_POINT_MAX_MS = 20_000;
 const TRIP_MAX_REASONABLE_SPEED_KMH = 260;
 const ROUTING_BASE_URL = String(process.env.ROUTING_BASE_URL || 'https://router.project-osrm.org').replace(/\/$/, '');
 const GEOCODING_BASE_URL = String(process.env.GEOCODING_BASE_URL || 'https://nominatim.openstreetmap.org').replace(/\/$/, '');
-const GEOCODING_USER_AGENT = cleanText(process.env.GEOCODING_USER_AGENT || 'Circulo360/5.0 (render-apk)', 180);
+const GEOCODING_USER_AGENT = cleanText(process.env.GEOCODING_USER_AGENT || 'Circulo360/5.1 (render-apk)', 180);
 
 const initialData = {
   meta: { version: 5, createdAt: null, updatedAt: null },
@@ -93,11 +104,23 @@ function isAllowedOrigin(origin) {
   const normalized = normalizeOrigin(origin);
   if (CORS_ORIGINS.has('*') || CORS_ORIGINS.has(normalized)) return true;
   if (!IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(normalized)) return true;
-  return normalized === 'capacitor://localhost' || normalized === 'http://localhost' || normalized === 'https://localhost';
+  return normalized === 'capacitor://localhost' || normalized === 'ionic://localhost' || normalized === 'http://localhost' || normalized === 'https://localhost';
+}
+function requestOrigin(req) {
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+  const protocol = forwardedProto || req.protocol || (req.socket?.encrypted ? 'https' : 'http');
+  const host = forwardedHost || req.get('host');
+  return host ? normalizeOrigin(`${protocol}://${host}`) : '';
+}
+function isAllowedRequestOrigin(origin, req) {
+  if (isAllowedOrigin(origin)) return true;
+  return Boolean(origin && normalizeOrigin(origin) === requestOrigin(req));
 }
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && isAllowedOrigin(origin)) {
+  const allowed = !origin || isAllowedRequestOrigin(origin, req);
+  if (origin && allowed) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -105,10 +128,10 @@ app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS');
   }
   if (req.method === 'OPTIONS') {
-    if (origin && !isAllowedOrigin(origin)) return res.status(403).end();
+    if (origin && !allowed) return res.status(403).end();
     return res.status(204).end();
   }
-  if (origin && !isAllowedOrigin(origin)) return res.status(403).json({ error: 'Origem não autorizada.' });
+  if (origin && !allowed) return res.status(403).json({ error: 'Origem não autorizada.', origin: normalizeOrigin(origin) });
   next();
 });
 app.use(helmet({
@@ -146,7 +169,10 @@ if (USE_HTTPS) {
 
 const io = new Server(server, {
   cors: {
-    origin(origin, callback) { callback(null, isAllowedOrigin(origin)); },
+    origin(origin, callback) {
+      if (isAllowedOrigin(origin)) return callback(null, true);
+      return callback(new Error('Origem não autorizada pelo Socket.IO.'), false);
+    },
     credentials: true,
     methods: ['GET', 'POST']
   },
@@ -578,7 +604,7 @@ function localIps() {
   return [...new Set(result)];
 }
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, version: '5.0.0', serverTime: now(), https: USE_HTTPS || IS_PRODUCTION, storage: DB_PATH, environment: NODE_ENV }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, version: '5.2.0', serverTime: now(), https: USE_HTTPS || IS_PRODUCTION, publicOrigin: OFFICIAL_PUBLIC_ORIGIN, storage: DB_PATH, environment: NODE_ENV }));
 
 
 app.get('/api/geocoding/search', auth, geocodingLimiter, async (req, res) => {

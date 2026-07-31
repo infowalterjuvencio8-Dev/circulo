@@ -4,7 +4,7 @@
   "webDir": "mobile/www",
   "backgroundColor": "#f5f7fb",
   "loggingBehavior": "debug",
-  "appendUserAgent": " Círculo360-Android/5.0",
+  "appendUserAgent": " Círculo360-Android/5.1",
   "android": {
     "allowMixedContent": false,
     "captureInput": true,

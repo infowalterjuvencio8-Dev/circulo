@@ -9,7 +9,7 @@
   const NATIVE_TRACKING_URL_KEY = 'circulo360_native_tracking_url_v1';
   const CONFIG = window.CIRCULO360_CONFIG || {};
   const IS_NATIVE_APP = Boolean(window.Capacitor?.isNativePlatform?.() || location.protocol === 'capacitor:');
-  const ASSET_FIX_KEY = 'circulo360_asset_fix_v10_render_apk';
+  const ASSET_FIX_KEY = 'circulo360_asset_fix_v11_circulo_c906';
   const FALLBACK_CENTER = [-25.9692, 32.5732];
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
@@ -74,7 +74,13 @@
 
   function resolveInitialApiBaseUrl() {
     if (!IS_NATIVE_APP) return '';
-    return normalizeApiBaseUrl(localStorage.getItem(SERVER_URL_KEY) || CONFIG.defaultApiUrl || '');
+    const configured = normalizeApiBaseUrl(CONFIG.defaultApiUrl || '');
+    if (CONFIG.forceApiUrl && configured) {
+      localStorage.setItem(SERVER_URL_KEY, configured);
+      localStorage.removeItem(NATIVE_TRACKING_URL_KEY);
+      return configured;
+    }
+    return normalizeApiBaseUrl(localStorage.getItem(SERVER_URL_KEY) || configured);
   }
 
   function serverUrl(path = '') {

@@ -1,5 +1,22 @@
 # Círculo360 5.0 — Render + APK Android
 
+## Domínio oficial desta versão
+
+Esta versão já está configurada para:
+
+```text
+https://circulo-c906.onrender.com
+```
+
+O domínio foi aplicado ao backend, CORS, Socket.IO, `render.yaml`, `mobile.config.json` e à migração de URL do APK.
+
+## Correcção 5.1 — origem não autorizada no Render
+
+A versão 5.1 inclui automaticamente a origem pública fornecida pelo Render através de `RENDER_EXTERNAL_URL`. Também aceita a origem efectiva do próprio pedido quando o frontend e a API estão no mesmo serviço, além das origens nativas `capacitor://localhost`, `ionic://localhost`, `http://localhost` e `https://localhost`.
+
+Depois de enviar esta versão ao repositório, faça um novo deploy no Render. Para um domínio personalizado separado, defina `PUBLIC_APP_URL` ou acrescente o domínio exacto em `CORS_ORIGINS`.
+
+
 Esta versão separa correctamente o sistema em duas partes:
 
 1. **Servidor Node.js no Render**: contas, círculos, localizações, lugares, alertas, mensagens, viagens e WebSocket.
@@ -10,7 +27,6 @@ Todos os telemóveis que utilizarem a mesma URL do Render podem criar contas dif
 ## O que foi preparado
 
 - backend Express/Socket.IO compatível com Render;
-- dependências Android separadas das dependências de produção do servidor;
 - `PORT`, `TRUST_PROXY`, HTTPS externo e WebSocket;
 - CORS autorizado para `capacitor://localhost`;
 - base JSON numa pasta configurável por `DATA_DIR`;
@@ -79,7 +95,7 @@ Use estes valores:
 
 ```text
 Runtime: Node
-Build Command: npm run render-build
+Build Command: npm install && npm run vendor
 Start Command: npm start
 Health Check Path: /api/health
 ```
@@ -106,13 +122,13 @@ Size: 1 GB
 Após o deploy, terá uma URL semelhante a:
 
 ```text
-https://circulo360-api.onrender.com
+https://circulo-c906.onrender.com
 ```
 
 Teste:
 
 ```text
-https://circulo360-api.onrender.com/api/health
+https://circulo-c906.onrender.com/api/health
 ```
 
 # 2. Configurar o APK
@@ -121,7 +137,7 @@ Abra `mobile.config.json` e altere:
 
 ```json
 {
-  "apiUrl": "https://circulo360-api.onrender.com"
+  "apiUrl": "https://circulo-c906.onrender.com"
 }
 ```
 

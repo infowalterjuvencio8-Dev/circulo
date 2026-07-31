@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: circulo360-api
+    name: circulo-c906
     runtime: node
     plan: starter
     region: frankfurt
@@ -21,14 +21,16 @@ services:
         value: "30"
       - key: JWT_SECRET
         generateValue: true
+      - key: PUBLIC_APP_URL
+        value: https://circulo-c906.onrender.com
       - key: CORS_ORIGINS
-        value: capacitor://localhost,http://localhost,https://localhost
+        value: https://circulo-c906.onrender.com,capacitor://localhost,ionic://localhost,http://localhost,https://localhost
       - key: ROUTING_BASE_URL
         value: https://router.project-osrm.org
       - key: GEOCODING_BASE_URL
         value: https://nominatim.openstreetmap.org
       - key: GEOCODING_USER_AGENT
-        value: Circulo360/5.0 (Render)
+        value: Circulo360/5.2 (Render)
     disk:
       name: circulo360-data
       mountPath: /var/data

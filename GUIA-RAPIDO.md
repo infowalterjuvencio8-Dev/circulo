@@ -7,7 +7,7 @@
 3. No Render, escolha **New > Blueprint** e seleccione o repositório.
 4. Confirme o serviço definido em `render.yaml`.
 5. Aguarde o estado **Live**.
-6. Copie a URL HTTPS, por exemplo `https://circulo360-api.onrender.com`.
+6. Copie a URL HTTPS, por exemplo `https://circulo-c906.onrender.com`.
 7. Confirme no navegador: `https://SUA-URL/api/health`.
 
 > A persistência em JSON exige o disco de 1 GB previsto no Blueprint. Não converta o serviço para o plano gratuito sem antes migrar os dados para uma base persistente.
@@ -17,7 +17,7 @@
 Abra `mobile.config.json` e troque:
 
 ```json
-"apiUrl": "https://SEU-SERVICO.onrender.com"
+"apiUrl": "https://circulo-c906.onrender.com"
 ```
 
 Também pode deixar o endereço por configurar: o APK possui uma janela para introduzir e testar a URL do Render.

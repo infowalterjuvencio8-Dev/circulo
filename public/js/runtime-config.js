@@ -1,8 +1,9 @@
 (() => {
   'use strict';
   window.CIRCULO360_CONFIG = Object.freeze({
-    version: '5.0.0',
-    defaultApiUrl: '',
+    version: '5.2.0',
+    defaultApiUrl: 'https://circulo-c906.onrender.com',
+    forceApiUrl: false,
     allowServerChange: true,
     backgroundTracking: true,
     distanceFilterMeters: 10,

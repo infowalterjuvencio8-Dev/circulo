@@ -1,6 +1,6 @@
 {
   "name": "circulo360-render-apk",
-  "version": "5.0.0",
+  "version": "5.2.0",
   "private": true,
   "description": "Círculo360 multi-dispositivo: backend Node.js/JSON para Render e aplicação Android Capacitor.",
   "main": "server.js",

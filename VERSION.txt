@@ -1,5 +1,3 @@
-Círculo360 5.0.0
-Backend Render + APK Android Capacitor
-OpenStreetMap / Leaflet / OSRM
-Persistência JSON em disco do Render
-Localização nativa directa em segundo plano
+Círculo360 5.2.0 — domínio Render oficial configurado
+Backend/API: https://circulo-c906.onrender.com
+CORS REST e Socket.IO autorizado para web e APK Capacitor.

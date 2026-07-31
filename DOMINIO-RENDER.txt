@@ -1,0 +1,8 @@
+DOMÍNIO OFICIAL
+https://circulo-c906.onrender.com
+
+No Render, confirme estas variáveis:
+PUBLIC_APP_URL=https://circulo-c906.onrender.com
+CORS_ORIGINS=https://circulo-c906.onrender.com,capacitor://localhost,ionic://localhost,http://localhost,https://localhost
+
+Depois use Manual Deploy > Clear build cache & deploy.
