@@ -1,0 +1,5 @@
+Círculo360 5.0.0
+Backend Render + APK Android Capacitor
+OpenStreetMap / Leaflet / OSRM
+Persistência JSON em disco do Render
+Localização nativa directa em segundo plano

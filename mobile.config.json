@@ -1,0 +1,8 @@
+{
+  "apiUrl": "https://SEU-SERVICO.onrender.com",
+  "allowServerChange": true,
+  "backgroundTracking": true,
+  "distanceFilterMeters": 10,
+  "backgroundTitle": "Círculo360 activo",
+  "backgroundMessage": "A localização está a ser partilhada com os seus círculos."
+}

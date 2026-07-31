@@ -1,0 +1,13 @@
+node_modules/
+.env
+certs/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+mobile/www/
+data/database.json
+data/database.json.bak
+data/server-secret.txt
+*.jks
+*.keystore

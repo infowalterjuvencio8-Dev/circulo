@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Corrigir cache — Círculo360</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f5f7fb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#122033}.card{width:min(520px,100%);background:#fff;border:1px solid #e5eaf1;border-radius:22px;padding:30px;box-shadow:0 12px 35px rgba(20,35,60,.09)}h1{margin:0 0 10px}p{color:#6c7a90;line-height:1.6}.status{margin:20px 0;padding:14px;border-radius:12px;background:#eaf2ff;color:#0b52c7;font-weight:700}a{display:inline-flex;text-decoration:none;background:#0f6fff;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Correcção de cache</h1>
+    <p>Esta página remove apenas os ficheiros temporários e o Service Worker antigos. A sua sessão e conta permanecem guardadas.</p>
+    <div id="status" class="status">A corrigir…</div>
+    <a id="back" href="/" hidden>Voltar ao Círculo360</a>
+  </main>
+  <script>
+    (async()=>{
+      try{
+        if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}
+        if('caches' in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('circulo360-')).map(k=>caches.delete(k)))}
+        localStorage.removeItem('circulo360_asset_fix_v3');
+        document.getElementById('status').textContent='Cache corrigido. A aplicação será reaberta agora.';
+        setTimeout(()=>location.replace('/?cachefix='+Date.now()),900);
+      }catch(e){document.getElementById('status').textContent='Não foi possível limpar automaticamente. Use o botão abaixo.';document.getElementById('back').hidden=false}
+    })();
+  </script>
+</body>
+</html>

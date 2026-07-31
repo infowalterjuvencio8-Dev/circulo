@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f6fff" />
+  <meta name="description" content="Círculo360 — sistema multi-dispositivo de segurança e localização familiar em tempo real." />
+  <title>Círculo360</title>
+  <link rel="manifest" href="./manifest.json?v=5.0.0" />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css?v=1.9.4" />
+  <link rel="stylesheet" href="./css/styles.css?v=5.0.0" />
+</head>
+<body>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-art">
+      <div class="brand brand-light">
+        <div class="brand-mark">C<span>360</span></div>
+        <div><strong>Círculo360</strong><small>Protecção que aproxima</small></div>
+      </div>
+      <div class="auth-copy">
+        <span class="eyebrow">SEGURANÇA FAMILIAR</span>
+        <h1>Cuide de quem importa, num só lugar.</h1>
+        <p>Localização, círculos privados, alertas de chegada, SOS, mensagens e histórico — tudo gratuito nesta primeira fase.</p>
+        <div class="auth-points">
+          <div>✓ Contas protegidas com senha</div>
+          <div>✓ Sincronização entre vários dispositivos</div>
+          <div>✓ Dados persistidos no servidor em JSON</div>
+        </div>
+      </div>
+      <div class="orb orb-one"></div><div class="orb orb-two"></div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="mobile-brand brand">
+          <div class="brand-mark">C<span>360</span></div>
+          <div><strong>Círculo360</strong><small>Protecção que aproxima</small></div>
+        </div>
+        <div class="auth-tabs" role="tablist">
+          <button id="show-login" class="active" type="button">Entrar</button>
+          <button id="show-register" type="button">Criar conta</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <span class="pill soft">Conta existente</span>
+          <h2>Bem-vindo novamente</h2>
+          <p>Entre para ver os seus círculos em qualquer dispositivo.</p>
+          <label>Número de telefone<input id="login-phone" required autocomplete="username" maxlength="24" placeholder="Ex.: +258 84 000 0000" /></label>
+          <label>Senha<input id="login-password" required autocomplete="current-password" minlength="6" maxlength="100" type="password" placeholder="A sua senha" /></label>
+          <button class="btn primary wide" type="submit">Entrar no Círculo360</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <span class="pill soft">Nova conta</span>
+          <h2>Crie o seu perfil</h2>
+          <p>Será criado automaticamente o seu primeiro círculo privado.</p>
+          <label>Nome completo<input id="profile-name" required maxlength="60" autocomplete="name" placeholder="Ex.: Ana Manuel" /></label>
+          <label>Número de telefone<input id="profile-phone" required maxlength="24" autocomplete="tel" placeholder="Ex.: +258 84 000 0000" /></label>
+          <label>Senha<input id="profile-password" required minlength="6" maxlength="100" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" /></label>
+          <label>Cor do perfil
+            <div class="color-options" id="color-options">
+              <button type="button" data-color="#0f6fff" class="selected" style="--c:#0f6fff"></button>
+              <button type="button" data-color="#7c3aed" style="--c:#7c3aed"></button>
+              <button type="button" data-color="#e11d48" style="--c:#e11d48"></button>
+              <button type="button" data-color="#059669" style="--c:#059669"></button>
+              <button type="button" data-color="#ea580c" style="--c:#ea580c"></button>
+            </div>
+          </label>
+          <label class="consent"><input id="privacy-consent" type="checkbox" required /> <span>Concordo em partilhar a localização apenas com círculos em que eu entrar voluntariamente.</span></label>
+          <button class="btn primary wide" type="submit">Criar conta gratuita</button>
+        </form>
+        <p id="auth-server-status" class="auth-server-status">A verificar o servidor…</p>
+        <button id="configure-server-btn" class="server-config-btn hidden" type="button">⚙ Configurar servidor Render</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">C<span>360</span></div>
+        <div><strong>Círculo360</strong><small>Protecção que aproxima</small></div>
+      </div>
+
+      <nav id="main-nav" class="main-nav">
+        <button data-view="map" class="active"><span>⌖</span>Mapa</button>
+        <button data-view="circle"><span>◎</span>Meu círculo <b id="circle-badge">0</b></button>
+        <button data-view="places"><span>⌂</span>Lugares</button>
+        <button data-view="alerts"><span>♢</span>Alertas <b id="alert-badge">0</b></button>
+        <button data-view="chat"><span>◌</span>Mensagens <b id="chat-badge">0</b></button>
+        <button data-view="history"><span>↶</span>Histórico</button>
+        <button data-view="trips"><span>↗</span>Viagens</button>
+        <button data-view="settings"><span>⚙</span>Definições</button>
+      </nav>
+
+      <div class="sidebar-safety">
+        <small>ESTADO DE SEGURANÇA</small>
+        <div><span class="pulse-dot"></span><strong id="sharing-status">Localização activa</strong></div>
+        <p id="sync-status">Dados sincronizados neste dispositivo</p>
+      </div>
+
+      <button id="logout-btn" class="profile-mini">
+        <span id="sidebar-avatar" class="avatar">AM</span>
+        <span><strong id="sidebar-name">Utilizador</strong><small>Terminar sessão neste dispositivo</small></span>
+        <b>›</b>
+      </button>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="menu-btn" class="icon-btn mobile-only" aria-label="Abrir menu">☰</button>
+        <div>
+          <h1 id="view-title">Mapa da família</h1>
+          <p id="view-subtitle">Veja onde todos estão em tempo real</p>
+        </div>
+        <div class="top-actions">
+          <div class="circle-switcher">
+            <small>CÍRCULO ACTIVO</small>
+            <select id="circle-select"></select>
+          </div>
+          <button id="checkin-btn" class="btn light">✓ Estou bem</button>
+          <button id="sos-btn" class="btn danger">SOS</button>
+          <button id="notification-btn" class="icon-btn" aria-label="Notificações">🔔<b id="notification-dot"></b></button>
+        </div>
+      </header>
+
+      <section id="view-map" class="view active">
+        <div class="map-layout">
+          <div class="map-card">
+            <div id="map"></div>
+            <div id="map-fallback" class="map-fallback hidden">
+              <strong>Mapa indisponível offline</strong>
+              <span>As coordenadas e os restantes recursos continuam funcionais.</span>
+            </div>
+            <div class="map-toolbar">
+              <button id="locate-me-btn" class="map-tool" title="Minha localização">◎</button>
+              <button id="fit-members-btn" class="map-tool" title="Ver todos">⌗</button>
+              <button id="toggle-sim-btn" class="map-tool active" title="Pausar ou retomar partilha">◉</button>
+            </div>
+            <div class="map-legend"><span class="legend-initial-pin">IS</span><b id="live-count">0 membros visíveis no mapa</b><small>Toque num balão para ver o membro</small></div>
+          </div>
+
+          <aside class="right-panel">
+            <div class="panel-heading"><div><h3>Membros do círculo</h3><p id="member-panel-subtitle">Localização partilhada</p></div><button class="icon-btn" data-view-jump="circle">＋</button></div>
+            <div id="member-list" class="member-list"></div>
+            <div class="quick-grid">
+              <button data-view-jump="places"><span>⌂</span><b>Lugar</b><small>Criar alerta</small></button>
+              <button id="quick-message"><span>✉</span><b>Mensagem</b><small>Enviar ao grupo</small></button>
+              <button id="quick-route"><span>↗</span><b>Rota</b><small>Abrir no mapa</small></button>
+              <button id="quick-share"><span>⌁</span><b>Partilhar</b><small>Código do círculo</small></button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card"><div class="summary-icon blue">⌖</div><div><small>MEMBROS SEGUROS</small><strong id="safe-count">0 de 0</strong><span>Sem alertas críticos</span></div></article>
+          <article class="summary-card"><div class="summary-icon green">⌂</div><div><small>EM LUGARES</small><strong id="places-count">0 membros</strong><span>Dentro de zonas seguras</span></div></article>
+          <article class="summary-card"><div class="summary-icon purple">↯</div><div><small>ÚLTIMA VIAGEM</small><strong id="last-trip">-- km</strong><span id="last-trip-meta">Sem dados</span></div></article>
+          <article class="summary-card"><div class="summary-icon orange">▱</div><div><small>BATERIA MÉDIA</small><strong id="battery-average">--%</strong><span>Dos membros activos</span></div></article>
+        </div>
+      </section>
+
+      <section id="view-circle" class="view content-view">
+        <div class="section-grid two-one">
+          <article class="card">
+            <div class="card-head"><div><span class="eyebrow">MEMBROS</span><h2>Meu círculo</h2><p>Convide pessoas reais, defina funções e acompanhe o estado.</p></div><button id="add-member-btn" class="btn primary">＋ Convidar membro</button></div>
+            <div id="circle-member-table" class="data-list"></div>
+          </article>
+          <div class="stack">
+            <article class="card invitation-card"><span class="eyebrow">CÓDIGO DE CONVITE</span><div class="invite-code" id="invite-code">------</div><p>Partilhe este código com pessoas de confiança.</p><button id="copy-code-btn" class="btn light wide">Copiar código</button></article>
+            <article class="card"><span class="eyebrow">NOVO CÍRCULO</span><h3>Organize grupos separados</h3><p>Família, equipa, viagem ou comunidade.</p><div class="button-stack"><button id="create-circle-btn" class="btn outline wide">Criar círculo</button><button id="join-circle-btn" class="btn primary wide">Entrar com código</button><button id="leave-circle-btn" class="btn ghost wide">Sair ou eliminar círculo</button></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-places" class="view content-view">
+        <div class="card-head page-head"><div><span class="eyebrow">GEOFENCING</span><h2>Lugares e zonas seguras</h2><p>Receba alertas quando alguém entrar ou sair de uma área.</p></div><button id="add-place-btn" class="btn primary">＋ Novo lugar</button></div>
+        <div id="places-grid" class="places-grid"></div>
+      </section>
+
+      <section id="view-alerts" class="view content-view">
+        <div class="section-grid two-one">
+          <article class="card"><div class="card-head"><div><span class="eyebrow">ACTIVIDADE</span><h2>Centro de alertas</h2><p>Eventos de localização, segurança e bateria.</p></div><button id="mark-alerts-read" class="btn light">Marcar como lidos</button></div><div id="alerts-list" class="timeline"></div></article>
+          <article class="card"><span class="eyebrow">REGRAS ACTIVAS</span><h3>Notificações automáticas</h3><div id="rules-list" class="setting-list"></div></article>
+        </div>
+      </section>
+
+      <section id="view-chat" class="view content-view chat-view">
+        <article class="card chat-card">
+          <div class="chat-header"><div class="group-avatars" id="chat-avatars"></div><div><h3 id="chat-title">Conversa do círculo</h3><p id="chat-status">0 membros</p></div></div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form"><button type="button" id="share-location-chat" class="icon-btn">⌖</button><input id="chat-input" maxlength="500" placeholder="Escreva uma mensagem..." required /><button class="btn primary" type="submit">Enviar</button></form>
+        </article>
+      </section>
+
+      <section id="view-history" class="view content-view">
+        <div class="card-head page-head"><div><span class="eyebrow">ÚLTIMAS 24 HORAS</span><h2>Histórico de localização</h2><p>Percurso enviado pelo seu dispositivo e guardado no servidor.</p></div><div class="segmented"><button data-hours="6">6h</button><button data-hours="12">12h</button><button data-hours="24" class="active">24h</button></div></div>
+        <div class="section-grid two-one">
+          <article class="card"><div id="history-chart" class="history-chart"></div></article>
+          <article class="card"><span class="eyebrow">RESUMO</span><div id="history-summary" class="stats-stack"></div></article>
+        </div>
+      </section>
+
+
+      <section id="view-trips" class="view content-view">
+        <div class="card-head page-head"><div><span class="eyebrow">MONITOR AUTOMÁTICO</span><h2>Viagens do círculo</h2><p>O sistema inicia uma viagem depois de confirmar uma saída real de pelo menos 60 metros, filtra deriva do GPS e termina após uma paragem estável.</p></div><label class="trip-filter">Membro<select id="trip-member-filter"><option value="">Todos os membros</option></select></label></div>
+        <div class="section-grid two-one">
+          <article class="card"><div class="card-head"><div><span class="eyebrow">EM TEMPO REAL</span><h3>Viagens em curso</h3><p>Os percursos são desenhados no mapa à medida que os dispositivos se movem.</p></div><button class="btn light" data-view-jump="map">Abrir mapa</button></div><div id="active-trips-list" class="trip-list"></div></article>
+          <article class="card trip-rules"><span class="eyebrow">COMO FUNCIONA</span><h3>Protecção contra falsos movimentos</h3><div class="stats-stack"><div><span>Saída mínima confirmada</span><strong>60 m ou mais</strong></div><div><span>Precisão máxima usada</span><strong>até 120 m</strong></div><div><span>Fim automático</span><strong>4 min parado</strong></div><div><span>Registo do percurso</span><strong>8 m / 20 s</strong></div></div></article>
+        </div>
+        <article class="card" style="margin-top:16px"><div class="card-head"><div><span class="eyebrow">VIAGENS CONCLUÍDAS</span><h3>Histórico por membro</h3><p>Abra uma viagem para ver no mapa o caminho real e, quando possível, ajustado à rede de ruas.</p></div></div><div id="trips-list" class="trip-list"></div></article>
+      </section>
+
+      <section id="view-settings" class="view content-view">
+        <div class="section-grid two-one">
+          <div class="stack">
+            <article class="card"><span class="eyebrow">PERFIL</span><div id="profile-settings" class="profile-settings"></div></article>
+            <article class="card"><span class="eyebrow">PRIVACIDADE</span><div id="privacy-settings" class="setting-list"></div></article>
+          </div>
+          <div class="stack">
+            <article class="card"><span class="eyebrow">DADOS DA CONTA</span><h3>Cópia em JSON</h3><p>Descarregue uma cópia dos seus círculos, mensagens, alertas e histórico.</p><div class="button-stack"><button id="export-btn" class="btn primary wide">Exportar meus dados</button></div></article>
+            <article class="card danger-zone"><span class="eyebrow">ZONA DE RISCO</span><h3>Eliminar conta</h3><p>Remove permanentemente a sua conta e os dados que lhe pertencem.</p><button id="reset-btn" class="btn danger wide">Eliminar minha conta</button></article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal" class="modal" role="dialog" aria-modal="true">
+      <button id="modal-close" class="modal-close">×</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div id="sos-overlay" class="sos-overlay hidden">
+    <div class="sos-pulse">SOS</div>
+    <h2>Alerta de emergência activo</h2>
+    <p>O círculo foi alertado e a sua última localização foi partilhada.</p>
+    <div class="sos-actions"><button id="cancel-sos" class="btn light">Cancelar alerta</button><a class="btn danger" href="tel:112">Ligar 112</a></div>
+  </div>
+
+  <script src="./js/runtime-config.js?v=5.0.0"></script>
+  <script src="./vendor/leaflet/leaflet.js?v=1.9.4"></script>
+  <script src="./vendor/socket.io/socket.io.min.js?v=4.8.1"></script>
+  <script src="./js/app.js?v=5.0.0"></script>
+</body>
+</html>

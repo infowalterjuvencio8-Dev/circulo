@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: circulo360-api
+    runtime: node
+    plan: starter
+    region: frankfurt
+    buildCommand: npm run render-build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DATA_DIR
+        value: /var/data
+      - key: TOKEN_DAYS
+        value: "30"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: capacitor://localhost,http://localhost,https://localhost
+      - key: ROUTING_BASE_URL
+        value: https://router.project-osrm.org
+      - key: GEOCODING_BASE_URL
+        value: https://nominatim.openstreetmap.org
+      - key: GEOCODING_USER_AGENT
+        value: Circulo360/5.0 (Render)
+    disk:
+      name: circulo360-data
+      mountPath: /var/data
+      sizeGB: 1

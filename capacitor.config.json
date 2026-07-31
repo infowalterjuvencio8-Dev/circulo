@@ -1,0 +1,32 @@
+{
+  "appId": "mz.co.circulo360.app",
+  "appName": "Círculo360",
+  "webDir": "mobile/www",
+  "backgroundColor": "#f5f7fb",
+  "loggingBehavior": "debug",
+  "appendUserAgent": " Círculo360-Android/5.0",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "minWebViewVersion": 60,
+    "webContentsDebuggingEnabled": false,
+    "useLegacyBridge": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0f6fff",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#f5f7fb",
+      "overlaysWebView": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_circulo360",
+      "iconColor": "#0f6fff"
+    }
+  }
+}

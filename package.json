@@ -1,0 +1,54 @@
+{
+  "name": "circulo360-render-apk",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Círculo360 multi-dispositivo: backend Node.js/JSON para Render e aplicação Android Capacitor.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "https": "USE_HTTPS=true node server.js",
+    "check": "node --check server.js && node --check public/js/app.js && node --check scripts/prepare-mobile.js && node --check scripts/patch-android.js",
+    "mobile:prepare": "node scripts/prepare-mobile.js",
+    "android:init": "npm run mobile:prepare && npx cap add android && node scripts/patch-android.js && npx cap sync android",
+    "android:sync": "npm run mobile:prepare && npx cap sync android && node scripts/patch-android.js",
+    "android:open": "npm run android:sync && npx cap open android",
+    "android:debug": "node scripts/build-android.js debug",
+    "android:release": "node scripts/build-android.js release",
+    "vendor": "node scripts/vendor-assets.js",
+    "prestart": "node scripts/vendor-assets.js",
+    "predev": "node scripts/vendor-assets.js",
+    "prehttps": "node scripts/vendor-assets.js",
+    "render-build": "npm install --omit=dev && npm run vendor"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "compression": "1.7.5",
+    "dotenv": "16.4.7",
+    "express": "4.21.2",
+    "express-rate-limit": "7.5.0",
+    "helmet": "8.1.0",
+    "jsonwebtoken": "9.0.2",
+    "leaflet": "1.9.4",
+    "selfsigned": "2.4.1",
+    "socket.io": "4.8.1",
+    "socket.io-client": "4.8.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.4.2",
+    "@capacitor/app": "8.0.0",
+    "@capacitor/cli": "8.4.2",
+    "@capacitor/core": "8.4.2",
+    "@capacitor/geolocation": "8.0.0",
+    "@capacitor/local-notifications": "8.0.0",
+    "@capacitor/network": "8.0.0",
+    "@capacitor/splash-screen": "8.0.0",
+    "@capacitor/status-bar": "8.0.0",
+    "@capgo/background-geolocation": "8.3.1",
+    "esbuild": "0.25.8"
+  }
+}
