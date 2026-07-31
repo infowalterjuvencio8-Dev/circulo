@@ -20,9 +20,9 @@
       try{
         if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}
         if('caches' in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('circulo360-')).map(k=>caches.delete(k)))}
-        localStorage.removeItem('circulo360_asset_fix_v3');
+        ['circulo360_asset_fix_v3','circulo360_asset_fix_v14_map_loader','circulo360_asset_fix_v15_sw_safe','circulo360_sw_recovery_v55'].forEach(k=>localStorage.removeItem(k));
         document.getElementById('status').textContent='Cache corrigido. A aplicação será reaberta agora.';
-        setTimeout(()=>location.replace('/?cachefix='+Date.now()),900);
+        setTimeout(()=>location.replace('/?cachefix=5.5.0-'+Date.now()),900);
       }catch(e){document.getElementById('status').textContent='Não foi possível limpar automaticamente. Use o botão abaixo.';document.getElementById('back').hidden=false}
     })();
   </script>

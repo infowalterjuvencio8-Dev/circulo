@@ -620,7 +620,7 @@ function localIps() {
   return [...new Set(result)];
 }
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, version: '5.4.0', serverTime: now(), https: USE_HTTPS || IS_PRODUCTION, publicOrigin: OFFICIAL_PUBLIC_ORIGIN, storage: DB_PATH, environment: NODE_ENV, map: 'Leaflet + OpenStreetMap', assetLoader: 'local-cdn-fallback' }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, version: '5.5.0', serverTime: now(), https: USE_HTTPS || IS_PRODUCTION, publicOrigin: OFFICIAL_PUBLIC_ORIGIN, storage: DB_PATH, environment: NODE_ENV, map: 'Leaflet + OpenStreetMap', assetLoader: 'auth-first-safe-sw-local-cdn-fallback' }));
 
 
 app.get('/api/geocoding/search', auth, geocodingLimiter, async (req, res) => {

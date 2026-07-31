@@ -6,11 +6,36 @@
   <meta name="theme-color" content="#0f6fff" />
   <meta name="description" content="Círculo360 — sistema multi-dispositivo de segurança e localização familiar em tempo real." />
   <title>Círculo360</title>
-  <link rel="manifest" href="/manifest.json?v=5.4.0" />
+  <link rel="manifest" href="/manifest.json?v=5.5.0" />
   <link rel="preconnect" href="https://tile.openstreetmap.org" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="stylesheet" href="/css/styles.css?v=5.4.0" />
+  <link rel="stylesheet" href="/css/styles.css?v=5.5.0" />
+  <script>
+    // Recuperação automática do Service Worker defeituoso das versões 5.3/5.4.
+    window.CIRCULO360_SW_RECOVERY = (async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const key = 'circulo360_sw_recovery_v55';
+      if (localStorage.getItem(key)) return false;
+      localStorage.setItem(key, '1');
+      try {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        const hadOldWorker = registrations.length > 0 || Boolean(navigator.serviceWorker.controller);
+        await Promise.all(registrations.map(registration => registration.unregister()));
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter(name => name.startsWith('circulo360-')).map(name => caches.delete(name)));
+        }
+        if (hadOldWorker) {
+          location.replace(`/?swfix=5.5.0&t=${Date.now()}`);
+          return true;
+        }
+      } catch (error) {
+        console.warn('Não foi possível remover o Service Worker antigo:', error);
+      }
+      return false;
+    })();
+  </script>
 </head>
 <body>
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
@@ -244,7 +269,7 @@
     <div class="sos-actions"><button id="cancel-sos" class="btn light">Cancelar alerta</button><a class="btn danger" href="tel:112">Ligar 112</a></div>
   </div>
 
-  <script src="/js/runtime-config.js?v=5.4.0"></script>
-  <script src="/js/bootstrap.js?v=5.4.0"></script>
+  <script src="/js/runtime-config.js?v=5.5.0"></script>
+  <script src="/js/bootstrap.js?v=5.5.0"></script>
 </body>
 </html>

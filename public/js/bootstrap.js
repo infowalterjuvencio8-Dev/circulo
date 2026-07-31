@@ -1,16 +1,21 @@
 (() => {
   'use strict';
 
-  const VERSION = '5.4.0';
-  const status = { leaflet: false, socket: false };
+  const VERSION = '5.5.0';
+  const LOAD_TIMEOUT_MS = 9000;
 
-  function loadScript(url) {
+  function loadScript(url, timeout = LOAD_TIMEOUT_MS) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        script.remove();
+        reject(new Error(`Tempo esgotado ao carregar ${url}`));
+      }, timeout);
       script.src = url;
       script.async = false;
-      script.onload = () => resolve(url);
+      script.onload = () => { clearTimeout(timer); resolve(url); };
       script.onerror = () => {
+        clearTimeout(timer);
         script.remove();
         reject(new Error(`Não foi possível carregar ${url}`));
       };
@@ -18,13 +23,18 @@
     });
   }
 
-  function loadStyle(url) {
+  function loadStyle(url, timeout = LOAD_TIMEOUT_MS) {
     return new Promise((resolve, reject) => {
       const link = document.createElement('link');
+      const timer = setTimeout(() => {
+        link.remove();
+        reject(new Error(`Tempo esgotado ao carregar ${url}`));
+      }, timeout);
       link.rel = 'stylesheet';
       link.href = url;
-      link.onload = () => resolve(url);
+      link.onload = () => { clearTimeout(timer); resolve(url); };
       link.onerror = () => {
+        clearTimeout(timer);
         link.remove();
         reject(new Error(`Não foi possível carregar ${url}`));
       };
@@ -40,7 +50,7 @@
         if (!test || test()) return url;
       } catch (error) {
         lastError = error;
-        console.warn(error.message);
+        console.warn('[Círculo360]', error.message);
       }
     }
     throw lastError || new Error('Nenhuma origem do recurso respondeu.');
@@ -52,12 +62,12 @@
     fallback.classList.remove('hidden');
     fallback.innerHTML = `
       <strong>Não foi possível carregar o mapa</strong>
-      <span>Verifique a ligação e toque em tentar novamente.</span>
+      <span>O cadastro e os restantes recursos continuam disponíveis. Verifique a ligação e tente novamente.</span>
       <button id="retry-map-load" class="btn light" type="button">↻ Tentar novamente</button>`;
     document.getElementById('retry-map-load')?.addEventListener('click', () => location.reload());
   }
 
-  async function start() {
+  async function loadOptionalAssets() {
     const leafletStyle = firstWorking(loadStyle, [
       '/vendor/leaflet/leaflet.css?v=1.9.4',
       'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
@@ -77,16 +87,37 @@
     ], () => typeof window.io === 'function');
 
     const results = await Promise.allSettled([leafletStyle, leafletScript, socketScript]);
-    status.leaflet = results[1].status === 'fulfilled' && Boolean(window.L?.map);
-    status.socket = results[2].status === 'fulfilled' && typeof window.io === 'function';
-    window.CIRCULO360_ASSETS = Object.freeze({ ...status, version: VERSION });
+    const detail = Object.freeze({
+      leaflet: results[1].status === 'fulfilled' && Boolean(window.L?.map),
+      socket: results[2].status === 'fulfilled' && typeof window.io === 'function',
+      version: VERSION
+    });
+    window.CIRCULO360_ASSETS = detail;
+    if (!detail.leaflet) showMapLoadError();
+    window.dispatchEvent(new CustomEvent('circulo360:assets-ready', { detail }));
+  }
 
-    if (!status.leaflet) showMapLoadError();
+  async function start() {
+    const recovering = await Promise.resolve(window.CIRCULO360_SW_RECOVERY).catch(() => false);
+    if (recovering) return;
+
+    window.CIRCULO360_ASSETS = Object.freeze({ leaflet: Boolean(window.L?.map), socket: typeof window.io === 'function', version: VERSION });
+
+    // O cadastro/login não espera pelo mapa ou Socket.IO.
+    const optionalAssets = loadOptionalAssets();
     await loadScript(`/js/app.js?v=${VERSION}`);
+    optionalAssets.catch(error => {
+      console.error('Falha ao carregar recursos opcionais:', error);
+      showMapLoadError();
+    });
   }
 
   start().catch(error => {
     console.error('Falha ao iniciar a aplicação:', error);
-    showMapLoadError();
+    const status = document.getElementById('auth-server-status');
+    if (status) {
+      status.textContent = 'Falha ao iniciar a aplicação. Recarregue a página.';
+      status.className = 'auth-server-status offline';
+    }
   });
 })();

@@ -30,7 +30,7 @@ services:
       - key: GEOCODING_BASE_URL
         value: https://nominatim.openstreetmap.org
       - key: GEOCODING_USER_AGENT
-        value: Circulo360/5.4 (Render)
+        value: Circulo360/5.5 (Render)
     disk:
       name: circulo360-data
       mountPath: /var/data

@@ -9,7 +9,7 @@
   const NATIVE_TRACKING_URL_KEY = 'circulo360_native_tracking_url_v1';
   const CONFIG = window.CIRCULO360_CONFIG || {};
   const IS_NATIVE_APP = Boolean(window.Capacitor?.isNativePlatform?.() || location.protocol === 'capacitor:');
-  const ASSET_FIX_KEY = 'circulo360_asset_fix_v14_map_loader';
+  const ASSET_FIX_KEY = 'circulo360_asset_fix_v15_sw_safe';
   const FALLBACK_CENTER = [-25.9692, 32.5732];
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
@@ -60,7 +60,18 @@
   let placeSearchSequence = 0;
   let placeReverseSequence = 0;
 
-  document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else queueMicrotask(boot);
+
+  window.addEventListener('circulo360:assets-ready', event => {
+    const detail = event.detail || {};
+    if (detail.leaflet) {
+      $('#map-fallback')?.classList.add('hidden');
+      initMap();
+      renderMap();
+    }
+    if (detail.socket) connectSocket();
+  });
 
   function normalizeApiBaseUrl(value) {
     const raw = String(value || '').trim();
@@ -173,6 +184,7 @@
     bindStaticEvents();
     bindNativeLifecycle();
     await checkServer();
+    void registerServiceWorker();
     if (!token) return showAuth('login');
     try {
       await loadSession();
@@ -185,29 +197,19 @@
       }
     }
 
-    await registerServiceWorker();
   }
 
   async function registerServiceWorker() {
     if (IS_NATIVE_APP || !('serviceWorker' in navigator) || location.protocol === 'file:') return;
     try {
-      // Migração única: remove o service worker/cache antigo que podia devolver
-      // index.html quando um ficheiro CSS falhava na rede local.
-      if (!localStorage.getItem(ASSET_FIX_KEY)) {
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(registrations.map(registration => registration.unregister()));
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.filter(key => key.startsWith('circulo360-')).map(key => caches.delete(key)));
-        }
-        localStorage.setItem(ASSET_FIX_KEY, '1');
-      }
-      const registration = await navigator.serviceWorker.register('/sw.js', {
+      const registration = await navigator.serviceWorker.register(`/sw.js?v=5.5.0`, {
         scope: '/',
         updateViaCache: 'none'
       });
-      registration.update().catch(() => {});
+      await registration.update().catch(() => {});
+      localStorage.setItem(ASSET_FIX_KEY, '1');
     } catch (error) {
+      // Service Worker é opcional: login/cadastro devem funcionar mesmo sem ele.
       console.warn('Service Worker indisponível:', error);
     }
   }

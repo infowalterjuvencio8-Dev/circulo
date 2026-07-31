@@ -62,7 +62,7 @@ Depois do deploy, abra:
 https://circulo-c906.onrender.com/api/health
 ```
 
-A versão deve ser `5.4.0`.
+A versão deve ser `5.5.0`.
 
 Depois confirme estes endereços no navegador:
 
