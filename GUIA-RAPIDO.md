@@ -47,3 +47,14 @@ android/app/build/outputs/apk/debug/app-debug.apk
 ## E. Gerar APK pelo GitHub
 
 O ficheiro `.github/workflows/android-debug.yml` permite gerar o APK no GitHub Actions. Execute o workflow **Gerar APK Android** e informe a URL HTTPS do Render no campo `api_url`.
+
+
+## Se o mapa mostrar “Mapa indisponível offline”
+
+Publique a versão 5.3, faça `Clear build cache & deploy` e depois abra:
+
+```text
+https://circulo-c906.onrender.com/reset-cache.html
+```
+
+Os assets do Leaflet e Socket.IO agora são preparados automaticamente.

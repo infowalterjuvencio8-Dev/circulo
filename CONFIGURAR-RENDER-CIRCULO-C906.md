@@ -26,7 +26,7 @@ Não coloque uma barra `/` no final de `PUBLIC_APP_URL` ou nas origens de `CORS_
 2. No Render, escolha **Manual Deploy**.
 3. Escolha **Clear build cache & deploy**.
 4. Abra `https://circulo-c906.onrender.com/api/health`.
-5. Confirme que a versão apresentada é `5.2.0`.
+5. Confirme que a versão apresentada é `5.3.0`.
 6. Recarregue a página com `Ctrl + F5` ou abra `/reset-cache.html`.
 
-O domínio está também fixado directamente no backend. Portanto, após o deploy da versão 5.2.0, o cadastro pelo site e pelo APK será autorizado mesmo que `RENDER_EXTERNAL_URL` não seja lido.
+O domínio está também fixado directamente no backend. Portanto, após o deploy da versão 5.3.0, o cadastro pelo site e pelo APK será autorizado mesmo que `RENDER_EXTERNAL_URL` não seja lido.

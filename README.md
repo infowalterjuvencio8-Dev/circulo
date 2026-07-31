@@ -1,4 +1,6 @@
-# Círculo360 5.0 — Render + APK Android
+# Círculo360 5.3 — Render + APK
+
+> **Correcção do mapa no Render:** esta versão prepara automaticamente Leaflet e Socket.IO após `npm install`, no arranque do servidor e por rotas directas de fallback. Consulte `CORRECAO-MAPA-RENDER.md`.
 
 ## Domínio oficial desta versão
 

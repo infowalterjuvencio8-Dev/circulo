@@ -20,6 +20,9 @@ const { JsonStore } = require('./lib/json-store');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const NODE_MODULES_DIR = path.join(ROOT, 'node_modules');
+const LEAFLET_DIST_DIR = path.join(NODE_MODULES_DIR, 'leaflet', 'dist');
+const SOCKET_IO_CLIENT_DIST_DIR = path.join(NODE_MODULES_DIR, 'socket.io-client', 'dist');
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const DB_PATH = path.join(DATA_DIR, 'database.json');
 const DB_SEED_PATH = path.join(ROOT, 'data', 'database.json');
@@ -43,6 +46,18 @@ for (const platformOrigin of [
   const normalized = String(platformOrigin || '').trim().replace(/\/$/, '');
   if (normalized) CORS_ORIGINS.add(normalized);
 }
+
+function prepareVendorAssetsAtRuntime() {
+  try {
+    require('./scripts/vendor-assets').main();
+  } catch (error) {
+    // O servidor possui rotas de fallback directas para node_modules.
+    // Este aviso não impede o arranque caso a cópia para public/vendor falhe.
+    console.warn('Aviso ao preparar assets locais:', error.message);
+  }
+}
+
+prepareVendorAssetsAtRuntime();
 
 function seedDatabaseIfNeeded() {
   try {
@@ -604,7 +619,7 @@ function localIps() {
   return [...new Set(result)];
 }
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, version: '5.2.0', serverTime: now(), https: USE_HTTPS || IS_PRODUCTION, publicOrigin: OFFICIAL_PUBLIC_ORIGIN, storage: DB_PATH, environment: NODE_ENV }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, version: '5.3.0', serverTime: now(), https: USE_HTTPS || IS_PRODUCTION, publicOrigin: OFFICIAL_PUBLIC_ORIGIN, storage: DB_PATH, environment: NODE_ENV }));
 
 
 app.get('/api/geocoding/search', auth, geocodingLimiter, async (req, res) => {
@@ -1291,8 +1306,41 @@ const staticOptions = {
 app.use('/css', express.static(path.join(PUBLIC_DIR, 'css'), staticOptions));
 app.use('/js', express.static(path.join(PUBLIC_DIR, 'js'), staticOptions));
 app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), staticOptions));
-app.use('/vendor/leaflet', express.static(path.join(PUBLIC_DIR, 'vendor', 'leaflet'), staticOptions));
-app.use('/vendor/socket.io', express.static(path.join(PUBLIC_DIR, 'vendor', 'socket.io'), staticOptions));
+function sendFirstExistingFile(res, candidates, contentType) {
+  const filePath = candidates.find(candidate => fs.existsSync(candidate));
+  if (!filePath) {
+    return res.status(503).type('text/plain').send('Asset da aplicação indisponível. Execute npm install e faça novo deploy.');
+  }
+  setStaticHeaders(res, filePath);
+  if (contentType) res.type(contentType);
+  return res.sendFile(filePath);
+}
+
+app.get('/vendor/leaflet/leaflet.css', (_req, res) => sendFirstExistingFile(res, [
+  path.join(PUBLIC_DIR, 'vendor', 'leaflet', 'leaflet.css'),
+  path.join(LEAFLET_DIST_DIR, 'leaflet.css')
+], 'text/css'));
+
+app.get('/vendor/leaflet/leaflet.js', (_req, res) => sendFirstExistingFile(res, [
+  path.join(PUBLIC_DIR, 'vendor', 'leaflet', 'leaflet.js'),
+  path.join(LEAFLET_DIST_DIR, 'leaflet.js')
+], 'application/javascript'));
+
+const LEAFLET_IMAGE_FILES = new Set(['marker-icon.png', 'marker-icon-2x.png', 'marker-shadow.png']);
+app.get('/vendor/leaflet/images/:file', (req, res) => {
+  const file = path.basename(String(req.params.file || ''));
+  if (!LEAFLET_IMAGE_FILES.has(file)) return res.status(404).type('text/plain').send('Imagem não encontrada.');
+  return sendFirstExistingFile(res, [
+    path.join(PUBLIC_DIR, 'vendor', 'leaflet', 'images', file),
+    path.join(LEAFLET_DIST_DIR, 'images', file)
+  ], 'image/png');
+});
+
+app.get('/vendor/socket.io/socket.io.min.js', (_req, res) => sendFirstExistingFile(res, [
+  path.join(PUBLIC_DIR, 'vendor', 'socket.io', 'socket.io.min.js'),
+  path.join(SOCKET_IO_CLIENT_DIST_DIR, 'socket.io.min.js'),
+  path.join(SOCKET_IO_CLIENT_DIST_DIR, 'socket.io.js')
+], 'application/javascript'));
 
 app.get('/manifest.json', (_req, res) => {
   setStaticHeaders(res, path.join(PUBLIC_DIR, 'manifest.json'));

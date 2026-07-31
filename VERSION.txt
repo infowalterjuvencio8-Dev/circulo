@@ -1,3 +1,1 @@
-Círculo360 5.2.0 — domínio Render oficial configurado
-Backend/API: https://circulo-c906.onrender.com
-CORS REST e Socket.IO autorizado para web e APK Capacitor.
+5.3.0

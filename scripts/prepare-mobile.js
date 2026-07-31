@@ -39,7 +39,7 @@ function main() {
   copyDirectory(publicDir, mobileDir);
 
   const runtime = `(() => {\n  'use strict';\n  window.CIRCULO360_CONFIG = Object.freeze(${JSON.stringify({
-    version: '5.2.0',
+    version: '5.3.0',
     defaultApiUrl: apiUrl,
     forceApiUrl: config.forceApiUrl === true,
     allowServerChange: config.allowServerChange !== false,
@@ -64,8 +64,8 @@ function main() {
   const mobileIndexPath = path.join(mobileDir, 'index.html');
   let mobileIndex = fs.readFileSync(mobileIndexPath, 'utf8');
   mobileIndex = mobileIndex.replace(
-    '<script src="./js/runtime-config.js?v=5.2.0"></script>',
-    '<script src="./js/runtime-config.js?v=5.2.0"></script>\n  <script src="./js/native-bridge.js?v=5.2.0"></script>'
+    '<script src="./js/runtime-config.js?v=5.3.0"></script>',
+    '<script src="./js/runtime-config.js?v=5.3.0"></script>\n  <script src="./js/native-bridge.js?v=5.3.0"></script>'
   );
   fs.writeFileSync(mobileIndexPath, mobileIndex);
   fs.rmSync(path.join(mobileDir, 'sw.js'), { force: true });

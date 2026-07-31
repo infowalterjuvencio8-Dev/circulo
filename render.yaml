@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: starter
     region: frankfurt
-    buildCommand: npm run render-build
+    buildCommand: npm install && npm run vendor
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
